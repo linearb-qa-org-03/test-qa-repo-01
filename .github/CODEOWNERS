@@ -1,0 +1,11 @@
+# Code owners for this repository
+# These owners will be requested for review when someone opens a PR
+
+# Default owners for everything in the repo
+* @asherqa10
+
+# Python files
+*.py @asherqa10
+
+# GitHub workflows
+/.github/ @asherqa10
