@@ -1,0 +1,82 @@
+{
+  "monitors": [
+    {
+      "name": "High Syntax Error Rate",
+      "type": "metric alert",
+      "query": "avg(last_5m):avg:syntax_scanner.error_rate{env:production} > 0.1",
+      "message": "⚠️ High syntax error rate detected!\n\n**Current Rate:** {{value}}%\n**Threshold:** 10%\n\nMultiple files have syntax errors. Please review recent commits.\n\n@slack-alerts @pagerduty",
+      "tags": ["env:production", "service:syntax-scanner", "team:engineering"],
+      "options": {
+        "thresholds": {
+          "critical": 0.1,
+          "warning": 0.05
+        },
+        "notify_no_data": false,
+        "no_data_timeframe": 20,
+        "notify_audit": true,
+        "require_full_window": false,
+        "new_host_delay": 300,
+        "include_tags": true,
+        "escalation_message": "Syntax errors still present after 15 minutes",
+        "locked": false
+      },
+      "priority": 2
+    },
+    {
+      "name": "Syntax Errors Detected in Repository",
+      "type": "metric alert",
+      "query": "avg(last_5m):avg:syntax_scanner.files_with_errors{env:production} > 0",
+      "message": "🐛 Syntax errors found in Python files!\n\n**Files with errors:** {{value}}\n\nSyntax errors detected in the codebase. This may break CI/CD pipelines.\n\n**Action Required:**\n- Review recent commits\n- Check PR #{{pr_number.name}}\n- Run local syntax checks\n\n@github-team",
+      "tags": ["env:production", "service:syntax-scanner", "alert:syntax-error"],
+      "options": {
+        "thresholds": {
+          "critical": 0
+        },
+        "notify_no_data": true,
+        "no_data_timeframe": 60,
+        "notify_audit": false,
+        "require_full_window": false,
+        "new_host_delay": 300,
+        "include_tags": true,
+        "locked": false
+      },
+      "priority": 3
+    },
+    {
+      "name": "Syntax Scanner Not Reporting",
+      "type": "metric alert",
+      "query": "avg(last_15m):avg:syntax_scanner.total_files{env:production} < 1",
+      "message": "⚠️ Syntax scanner has stopped reporting!\n\n**Status:** No data received in last 15 minutes\n\nThe syntax scanner may have failed or been disabled.\n\n**Check:**\n- GitHub Actions workflow status\n- Scanner logs\n- Datadog API credentials\n\n@devops-team",
+      "tags": ["env:production", "service:syntax-scanner", "monitor:health"],
+      "options": {
+        "thresholds": {
+          "critical": 1
+        },
+        "notify_no_data": true,
+        "no_data_timeframe": 15,
+        "notify_audit": false,
+        "require_full_window": true,
+        "new_host_delay": 300,
+        "include_tags": true,
+        "locked": false
+      },
+      "priority": 4
+    },
+    {
+      "name": "Critical Files Have Syntax Errors",
+      "type": "event alert",
+      "query": "events('priority:all sources:syntax_scanner tags:syntax-error,critical-file').rollup('count').last('5m') > 0",
+      "message": "🚨 CRITICAL: Syntax errors in production files!\n\n**Severity:** HIGH\n**Impact:** Production deployments may fail\n\nSyntax errors detected in critical production files.\n\n**Immediate Actions:**\n1. Block production deployments\n2. Review error details below\n3. Hotfix required\n\n@oncall @engineering-lead",
+      "tags": ["env:production", "service:syntax-scanner", "severity:critical"],
+      "options": {
+        "thresholds": {
+          "critical": 0
+        },
+        "notify_no_data": false,
+        "enable_logs_sample": true,
+        "locked": false
+      },
+      "priority": 1
+    }
+  ]
+}
